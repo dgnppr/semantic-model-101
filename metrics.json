@@ -1,0 +1,5 @@
+{
+  "paid":{"label":"결제 매출", "refund_date":null, "owner":"영업", "not_for":"환불 차감 후 실적"},
+  "order_net":{"label":"주문일 기준 순매출", "refund_date":"order", "owner":"마케팅", "not_for":"월 마감"},
+  "close_net":{"label":"환불일 기준 순매출", "refund_date":"refund", "owner":"재무", "not_for":"원주문 성과"}
+}

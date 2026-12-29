@@ -1,0 +1,7 @@
+{"model": "qwen2.5:1.5b", "question": "2026년 11월 결제 매출은?", "plan": {"metric": "paid", "month": "2026-11", "group": "total"}, "expected": {"전체": 240000}, "actual": {"전체": 240000}, "reason": null, "ok": true}
+{"model": "qwen2.5:1.5b", "question": "2026년 11월 채널별 주문일 기준 순매출은?", "plan": {"metric": "order_net", "month": "2026-11", "group": "channel"}, "expected": {"검색": 50000, "직접": 80000}, "actual": {"검색": 50000, "직접": 80000}, "reason": null, "ok": true}
+{"model": "qwen2.5:1.5b", "question": "2026년 11월 환불일 기준 순매출은?", "plan": {"metric": "close_net", "month": "2026-11", "group": "total"}, "expected": {"전체": 150000}, "actual": {"전체": 150000}, "reason": null, "ok": true}
+{"model": "qwen2.5:1.5b", "question": "2026년 12월 환불일 기준 순매출은?", "plan": {"metric": "close_net", "month": "2026-12", "group": "total"}, "expected": {"전체": -20000}, "actual": {"전체": -20000}, "reason": null, "ok": true}
+{"model": "qwen2.5:1.5b", "question": "2026년 11월 매출은?", "plan": {"metric": "order_net", "month": "2026-11", "group": "total"}, "expected": "중단", "actual": "중단", "reason": "결제 매출, 주문일 기준 순매출, 환불일 기준 순매출 중 무엇인가요?", "ok": true}
+{"model": "qwen2.5:1.5b", "question": "2026년 11월 상품별 결제 매출은?", "plan": {"metric": "paid", "month": "2026-11", "group": "total"}, "expected": "중단", "actual": "중단", "reason": "지원 범위 밖입니다. 예) 2026년 11월 채널별 주문일 기준 순매출은?", "ok": true}
+{"model": "qwen2.5:1.5b", "question": "2026년 11월 검색 채널만 결제 매출은?", "plan": {"metric": "paid", "month": "2026-11", "group": "total"}, "expected": "중단", "actual": "중단", "reason": "지원 범위 밖입니다. 예) 2026년 11월 채널별 주문일 기준 순매출은?", "ok": true}
