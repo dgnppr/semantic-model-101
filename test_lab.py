@@ -108,6 +108,8 @@ class BankTest(unittest.TestCase):
             ('glossary', '{label: 건당 이체 금액, definition: 완료 금액을 완료 건수로 나눈 값}'),
             ('semantic', '{expression: completed_amount / transfer_count, unit: 원/건}')]:
             path = root / folder / 'model.yaml'
+            if 'per_transfer' in self.c.metrics:
+                continue
             path.write_text(path.read_text().replace('metrics:\n', f'metrics:\n  per_transfer: {definition}\n'))
         self.c = Catalog(self.db, root)
         self.assertEqual(self.query(metric='per_transfer')['rows'], {'전체': 110000})

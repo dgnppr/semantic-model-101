@@ -1,0 +1,43 @@
+# SQL 생성기와 별도로 data/bank.sql의 거래를 직접 대조한 기대값.
+completed_by_branch:
+  metric: 완료 이체액
+  month: 2026-11
+  group: 지점
+  expected: {B001: 350000, B002: 200000}
+  growth_pct: {B001: 40, B002: 100}
+requested:
+  metric: requested_amount
+  month: 2026-11
+  expected: {전체: 540000}
+completed:
+  metric: completed_amount
+  month: 2026-11
+  expected: {전체: 550000}
+mobile:
+  metric: completed_amount
+  month: 2026-11
+  filters: {channel: 모바일}
+  expected: {전체: 380000}
+count:
+  metric: transfer_count
+  month: 2026-11
+  expected: {전체: 5}
+unique:
+  metric: customer_count
+  month: 2026-11
+  expected: {전체: 3}
+unique_by_branch:
+  metric: customer_count
+  month: 2026-11
+  group: 관리점
+  expected: {B001: 2, B002: 2}
+average:
+  metric: per_customer
+  month: 2026-11
+  group: branch
+  expected: {B001: 175000, B002: 100000}
+empty_denominator:
+  metric: per_customer
+  month: 2026-12
+  filters: {branch: B002}
+  expected: {전체: null}

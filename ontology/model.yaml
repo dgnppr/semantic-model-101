@@ -1,7 +1,20 @@
 entities:
-  transfer: {table: transfers, key: id, grain: 이체 요청 한 건}
-  account: {table: accounts, key: id, grain: 출금 계좌 한 개}
-  branch: {table: branches, key: code, grain: 관리점 한 곳}
+  transfer: {grain: 이체 요청 한 건}
+  account: {grain: 출금 계좌 한 개}
+  branch: {grain: 관리점 한 곳}
+physical:
+  transfer:
+    table: transfers
+    key: id
+    columns: {id: id, account_id: account_id, amount: amount, status: status, channel: channel, requested_on: requested_on, completed_on: completed_on}
+  account:
+    table: accounts
+    key: id
+    columns: {id: id, customer_id: customer_id, branch_code: branch_code}
+  branch:
+    table: branches
+    key: code
+    columns: {code: code}
 relationships:
   - {source: transfer, column: account_id, target: account, type: many_to_one}
   - {source: account, column: branch_code, target: branch, type: many_to_one}

@@ -14,6 +14,7 @@ def main():
     inputs.add_argument('--check', action='store_true', help='모델과 예시 데이터 검증')
     inputs.add_argument('--metric', help='지표 이름, 별칭 또는 ID')
     inputs.add_argument('request', nargs='?', help='한국어 질문, 지표 ID 또는 검토한 JSON')
+    parser.add_argument('--registered', action='store_true', help='등록된 버전의 지표만 조회')
     parser.add_argument('--month', default='2026-11')
     parser.add_argument('--group', default='total')
     parser.add_argument('--filters', default='{}')
@@ -35,7 +36,15 @@ def main():
         elif args.request.lstrip().startswith('{'):
             p = json.loads(args.request)
         else:
-            p = interpret(c, args.request, args.today, trace=trace)
+            grounding = None
+            if args.registered:
+                from engine.interchange import agent_context
+                from pipeline import registered_catalog
+                grounding = agent_context(c, registered_catalog())
+            p = interpret(c, args.request, args.today, trace=trace, grounding=grounding)
+        if args.registered:
+            from pipeline import require_registered
+            require_registered(p['metric'])
         result = execute(db, c, p)
     except (ValueError, URLError, TimeoutError) as exc:
         result = {'stop': str(exc)}

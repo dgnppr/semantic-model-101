@@ -1,0 +1,12 @@
+# 가상 팀과 가상 타 도메인 사전. scope는 등록 요청 범위다.
+domain: transfers
+owner: transfer-analytics
+metrics:
+  completed_amount: shared
+  requested_amount: internal
+  transfer_count: internal
+  customer_count: internal
+  per_customer: internal
+external_terms:
+  customer_analytics:
+    이체 고객 수: 고객 원장 기준으로 통합한 송금 고객 수

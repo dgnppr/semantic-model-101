@@ -42,7 +42,7 @@ def aggregate(c, name, p, params):
             ent = c.entities[dst]
             joins.append(f"JOIN {quote(ent['table'])} {alias} ON "
                          f"{tables[edge['source']]}.{quote(edge['column'])} = {alias}.{quote(ent['key'])}")
-        return tables[entity] + '.' + quote(column)
+        return tables[entity] + '.' + quote(c.entities[entity]['columns'][column])
 
     def dimension(key):
         return field(c.dims[key]['field'])

@@ -24,9 +24,9 @@ class UniqueLoader(yaml.SafeLoader):
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def database():
+def database(root=ROOT):
     db = sqlite3.connect(':memory:')
-    db.executescript((ROOT / 'data/bank.sql').read_text())
+    db.executescript((root / 'data/bank.sql').read_text())
     db.execute('PRAGMA query_only=ON')
     return db
 
@@ -75,16 +75,25 @@ class Catalog:
         for term, keys in self.ambiguities.items():
             if len(set(keys)) < 2 or not set(keys) <= self.metrics.keys():
                 raise ValueError(f'모호한 용어의 후보 확인 필요: {term}')
+        physical = o['physical']
+        if physical.keys() != self.entities.keys():
+            raise ValueError('엔티티와 물리 매핑이 일치하지 않습니다.')
         self.fields = set()
         for name, ent in self.entities.items():
             identifier(name)
+            mapping = physical[name]
+            columns = mapping['columns']
+            ent.update(table=mapping['table'], key=columns[mapping['key']], columns=columns)
             table = identifier(ent['table'])
             info = db.execute(f'pragma table_info({table})').fetchall()
             if [r[1] for r in info if r[5]] != [ent['key']]:
                 raise ValueError(f'{table} 단일 기본키 확인 필요')
-            self.fields.update(name + '.' + r[1] for r in info)
+            if not set(columns.values()) <= {r[1] for r in info}:
+                raise ValueError(f'{name}: 물리 컬럼 불일치')
+            self.fields.update(name + '.' + logical for logical in columns)
         for edge in self.edges:
             src, dst = (self.entities[edge[k]] for k in ('source', 'target'))
+            edge['column'] = src['columns'][edge['column']]
             table = identifier(src['table'])
             keys = db.execute(f'pragma foreign_key_list({table})')
             if edge['type'] != 'many_to_one' or not any(
@@ -132,7 +141,7 @@ class Catalog:
         for key, dim in self.dims.items():
             entity, column = dim['field'].split('.')
             table = identifier(self.entities[entity]['table'])
-            col = identifier(column)
+            col = identifier(self.entities[entity]['columns'][column])
             if dim.get('type') == 'date':
                 invalid = db.execute(f"SELECT 1 FROM {table} WHERE {col} IS NOT NULL "
                                      f"AND date({col}, '+0 days') IS NOT {col} LIMIT 1")

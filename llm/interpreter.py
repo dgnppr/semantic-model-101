@@ -32,7 +32,7 @@ def month_of(text, today):
     return dates[0]
 
 
-def interpret(c, question, today, call=generate, trace=None):
+def interpret(c, question, today, call=generate, trace=None, grounding=None):
     month = month_of(question, today)
     text = question.replace(' ', '')
     hits = [(len(word), key) for key, spec in c.metrics.items()
@@ -45,6 +45,9 @@ def interpret(c, question, today, call=generate, trace=None):
             if word.replace(' ', '') in text:
                 names = [c.metrics[k]['label'] for k in c.ambiguities[word]]
                 raise ValueError('어떤 기준인가요? ' + ' / '.join(names))
+    allowed = grounding['metrics'] if grounding is not None else c.metrics
+    if not allowed or any(k not in allowed for k in choices):
+        raise ValueError('등록된 지표만 조회할 수 있습니다.')
     groups, filters = [], {}
     rest = text
     for key, values in c.values.items():
@@ -68,7 +71,7 @@ def interpret(c, question, today, call=generate, trace=None):
         raise ValueError('전년 동월 비교만 지원합니다.')
     # Limit generated slots to grounded candidates. Model can explicitly abstain.
     units = {m['unit'] for m in c.metrics.values() if '몇' + m['unit'] in text}
-    candidates = [k for k in choices or c.metrics if not units or c.metrics[k]['unit'] in units]
+    candidates = [k for k in choices or allowed if not units or c.metrics[k]['unit'] in units]
     if not candidates:
         raise ValueError('지표와 단위가 일치하지 않습니다.')
     # Leave unknown words visible instead of silently discarding a possible filter.
@@ -92,13 +95,15 @@ Question: {question}
 Return only a JSON plan conforming to schema."""
     # First inference has a choice across the catalog. Retry once with grounded
     # options when a slot conflicts with the evidence in the user's words.
-    options = dict(props, metric={'enum': list(c.metrics) + ['unknown']},
+    options = dict(props, metric={'enum': list(allowed) + ['unknown']},
                    group={'enum': ['total', *c.values]}, yoy={'type': 'boolean'})
     options['filters'] = {'type': 'object', 'additionalProperties': False,
                           'properties': {k: {'enum': list(v)} for k, v in c.values.items()}}
     context = dict(metrics={k: [*terms(v), v['definition']] for k, v in c.metrics.items()},
                    groups={k: terms(c.dims[k]) for k in c.values},
                    filters=c.values, month=month)
+    if grounding is not None:
+        context = dict(grounding, month=month)
     initial = f"""Map the Korean question to a JSON plan. Use total unless grouped.
 yoy means year over year. Only filter explicitly mentioned values. Use unknown if unclear.
 {json.dumps(context, ensure_ascii=False)}
