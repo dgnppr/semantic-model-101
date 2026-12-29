@@ -1,8 +1,0 @@
-{
-  "orders": {"key":"id", "grain":"주문 한 건", "codes":{"customer":"C","test":"T"}},
-  "refunds": {"grain":"완료된 부분 환불 한 건", "order_key":"order_id", "relationship":"many_to_one"},
-  "items": {"grain":"주문 안의 상품 한 종류", "order_key":"order_id", "relationship":"many_to_one"},
-  "dates": {"order":"o.ordered", "refund":"r.refunded"},
-  "dimensions": {"channel":"o.channel"},
-  "unit":"원"
-}

@@ -1,0 +1,11 @@
+entities:
+  transfer: {table: transfers, key: id, grain: 이체 요청 한 건}
+  account: {table: accounts, key: id, grain: 출금 계좌 한 개}
+  branch: {table: branches, key: code, grain: 관리점 한 곳}
+relationships:
+  - {source: transfer, column: account_id, target: account, type: many_to_one}
+  - {source: account, column: branch_code, target: branch, type: many_to_one}
+codesets:
+  statuses: {완료: C, 실패: F, 대기: P}
+  channels: {모바일: M, 인터넷: W}
+months: ['2025-11', '2026-11', '2026-12']

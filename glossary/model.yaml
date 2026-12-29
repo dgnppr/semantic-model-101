@@ -1,0 +1,24 @@
+dimensions:
+  branch:
+    label: 관리점
+    definition: 출금 계좌를 관리하는 지점
+    aliases: [지점, 영업점]
+  channel: {label: 이체 채널, definition: 이체 요청을 접수한 경로, aliases: [채널]}
+  status: {label: 처리 상태, definition: 예시 데이터에 저장된 요청의 처리 결과}
+  completed: {label: 완료일, definition: 이체가 완료된 날짜}
+  requested: {label: 요청일, definition: 이체를 요청한 날짜}
+metrics:
+  completed_amount:
+    label: 이체 완료 금액
+    definition: 조회 기간에 완료된 이체의 금액 합계
+    aliases: [완료 이체액]
+  requested_amount:
+    label: 이체 요청 금액
+    definition: 처리 상태와 관계없이 조회 기간에 요청한 이체의 금액 합계
+    aliases: [요청 이체액]
+  transfer_count: {label: 이체 완료 건수, definition: 조회 기간에 완료된 이체 건수}
+  customer_count: {label: 이체 고객 수, definition: 조회 기간에 이체를 완료한 출금 계좌의 고객을 중복 없이 센 수}
+  per_customer: {label: 고객당 이체 완료 금액, definition: 이체 완료 금액을 이체 고객 수로 나눈 값}
+ambiguities:
+  이체 금액: [requested_amount, completed_amount]
+  이체액: [requested_amount, completed_amount]

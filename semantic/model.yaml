@@ -1,0 +1,20 @@
+dimensions:
+  branch: {field: branch.code, values: [B001, B002]}
+  channel: {field: transfer.channel, codes: channels}
+  status: {field: transfer.status, codes: statuses, private: true}
+  completed: {field: transfer.completed_on, type: date}
+  requested: {field: transfer.requested_on, type: date}
+segments:
+  success: {status: 완료}
+  all_requests: {}
+measures:
+  amount: {unit: 원, agg: sum, field: transfer.amount, time: completed, segment: success}
+  transactions: {unit: 건, agg: count, field: transfer.id, time: completed, segment: success}
+  customers: {unit: 명, source: transfer, agg: count_distinct, field: account.customer_id, time: completed, segment: success}
+  requests: {unit: 원, agg: sum, field: transfer.amount, time: requested, segment: all_requests}
+metrics:
+  completed_amount: {expression: amount, unit: 원}
+  requested_amount: {expression: requests, unit: 원}
+  transfer_count: {expression: transactions, unit: 건}
+  customer_count: {expression: customers, unit: 명}
+  per_customer: {expression: completed_amount / customer_count, unit: 원/명}
